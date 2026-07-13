@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Build & compilation outputs
+build/
+dist/
+*.spec
+
+# Curio specific config and logs
+.knowledge_curator_config.json
+curator.log
+Curation_Queue/
+
+# Local Obsidian Vault (protect personal notes)
+Vault/
+Obsidian_Vault/
+
+# Editors/System files
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+Thumbs.db
+Desktop.ini
