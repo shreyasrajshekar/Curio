@@ -30,3 +30,6 @@ Obsidian_Vault/
 *.swp
 Thumbs.db
 Desktop.ini
+
+# Packaging metadata
+*.egg-info/

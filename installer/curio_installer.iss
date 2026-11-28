@@ -5,8 +5,8 @@
 
 #define AppName "Curio"
 #define AppVersion "1.0.0"
-#define AppPublisher "Curio"
-#define AppURL "https://github.com/"
+#define AppPublisher "Shreyas Rajshekar"
+#define AppURL "https://github.com/shreyasrajshekar/Curio"
 #define AppExeName "Curio.exe"
 #define DistDir "..\build\exe.win-amd64-3.14"
 

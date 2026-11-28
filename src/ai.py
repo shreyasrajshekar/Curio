@@ -1,4 +1,5 @@
 import os
+import time
 from typing import List, Dict, Any, Tuple, Optional
 from pydantic import BaseModel, Field
 from google import genai
@@ -46,6 +47,19 @@ class GeminiClient:
         self.api_key = api_key
         self._client = None
 
+    RETRYABLE_CODES = {429, 500, 502, 503, 504}
+
+    def _generate(self, retries: int = 4, base_delay: float = 2.0, **kwargs):
+        """generate_content with exponential backoff on transient API errors
+        (rate limits and 'model overloaded' 503s are common on the free tier)."""
+        for attempt in range(retries + 1):
+            try:
+                return self.client.models.generate_content(**kwargs)
+            except APIError as e:
+                if getattr(e, "code", None) not in self.RETRYABLE_CODES or attempt == retries:
+                    raise
+                time.sleep(base_delay * (2 ** attempt))
+
     def extract_concepts_from_text(self, text: str, existing_concepts: List[str]) -> List[Dict[str, Any]]:
         """
         Parses text content and extracts atomic concepts.
@@ -67,7 +81,7 @@ class GeminiClient:
         prompt = f"Please extract all concepts from the following text:\n\n{text}"
 
         try:
-            response = self.client.models.generate_content(
+            response = self._generate(
                 model=self.model_name,
                 contents=prompt,
                 config=types.GenerateContentConfig(
@@ -112,7 +126,7 @@ class GeminiClient:
             
             prompt = "Listen to this audio track and extract all distinct educational concepts."
             
-            response = self.client.models.generate_content(
+            response = self._generate(
                 model=self.model_name,
                 contents=[uploaded_file, prompt],
                 config=types.GenerateContentConfig(
@@ -155,7 +169,7 @@ class GeminiClient:
         )
 
         try:
-            response = self.client.models.generate_content(
+            response = self._generate(
                 model=self.model_name,
                 contents=prompt,
                 config=types.GenerateContentConfig(
@@ -205,7 +219,7 @@ class GeminiClient:
         )
 
         try:
-            response = self.client.models.generate_content(
+            response = self._generate(
                 model=self.model_name,
                 contents=prompt,
                 config=types.GenerateContentConfig(

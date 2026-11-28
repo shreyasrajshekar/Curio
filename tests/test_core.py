@@ -139,5 +139,39 @@ class TestYouTubeVideoIdExtraction(unittest.TestCase):
         self.assertIsNone(vid)
 
 
+
+
+class TestGeminiRetry(unittest.TestCase):
+    """Transient API errors (503/429) are retried; permanent ones are not."""
+
+    def _client(self, side_effects):
+        from unittest import mock
+        from src.ai import GeminiClient
+        c = GeminiClient(api_key="test")
+        c._client = mock.Mock()
+        c._client.models.generate_content.side_effect = side_effects
+        return c
+
+    def _err(self, code):
+        from google.genai.errors import APIError
+        return APIError(code, {"error": {"code": code, "message": "x", "status": "X"}})
+
+    def test_retries_503_then_succeeds(self):
+        from unittest import mock
+        c = self._client([self._err(503), self._err(503), "ok"])
+        with mock.patch("src.ai.time.sleep") as sleep:
+            self.assertEqual(c._generate(model="m", contents="c"), "ok")
+        self.assertEqual(sleep.call_count, 2)
+
+    def test_does_not_retry_400(self):
+        from unittest import mock
+        from google.genai.errors import APIError
+        c = self._client([self._err(400)])
+        with mock.patch("src.ai.time.sleep") as sleep:
+            with self.assertRaises(APIError):
+                c._generate(model="m", contents="c")
+        sleep.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

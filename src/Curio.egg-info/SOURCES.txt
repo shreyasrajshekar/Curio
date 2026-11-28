@@ -1,6 +1,0 @@
-setup.py
-src/Curio.egg-info/PKG-INFO
-src/Curio.egg-info/SOURCES.txt
-src/Curio.egg-info/dependency_links.txt
-src/Curio.egg-info/top_level.txt
-tests/test_core.py
