@@ -67,7 +67,7 @@ setup(
     name="Curio",
     version="1.0.0",
     description="Curio — AI Knowledge Curator for Obsidian",
-    author="Curio",
+    author="Shreyas Rajshekar",
     options={"build_exe": BUILD_EXE_OPTIONS},
     executables=[
         Executable(
@@ -77,7 +77,7 @@ setup(
             target_name="Curio.exe",
             shortcut_name="Curio",
             shortcut_dir="DesktopFolder",
-            copyright="Curio 2025",
+            copyright="Curio 2026",
         )
     ],
 )
